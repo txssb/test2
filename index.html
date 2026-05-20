@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI 阅读系统</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="auth-overlay" id="authOverlay">
+      <div class="auth-card">
+        <div class="auth-brand">
+          <div class="brand-mark">
+            <span></span>
+          </div>
+          <div>
+            <h2>AI 阅读系统</h2>
+            <p>登录后继续你的阅读之旅</p>
+          </div>
+        </div>
+        <div class="auth-tabs">
+          <button type="button" class="auth-tab active" data-auth-mode="login">登录</button>
+          <button type="button" class="auth-tab" data-auth-mode="register">注册</button>
+        </div>
+        <form class="auth-form" id="authForm">
+          <label class="auth-field" id="authNameField">
+            <span>昵称</span>
+            <input id="authNameInput" type="text" placeholder="输入你的昵称" />
+          </label>
+          <label class="auth-field">
+            <span>邮箱</span>
+            <input id="authEmailInput" type="email" placeholder="输入邮箱" />
+          </label>
+          <label class="auth-field">
+            <span>密码</span>
+            <input id="authPasswordInput" type="password" placeholder="输入密码" />
+          </label>
+          <p class="auth-message" id="authMessage">使用你的账号登录，继续管理书架、分析与练习。</p>
+          <button type="submit" class="primary-button auth-submit" id="authSubmitButton">立即登录</button>
+        </form>
+      </div>
+    </div>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">
+            <span></span>
+          </div>
+          <div>
+            <h1>AI 阅读系统</h1>
+            <p>读得更懂，学得更好</p>
+          </div>
+        </div>
+
+        <nav class="nav-list">
+          <button class="nav-item active" type="button" data-page="home">
+            <span class="nav-icon">⌂</span>
+            <span>首页</span>
+          </button>
+          <button class="nav-item" type="button" data-page="shelf">
+            <span class="nav-icon">☰</span>
+            <span>书架</span>
+          </button>
+          <button class="nav-item" type="button" data-page="analysis">
+            <span class="nav-icon">◫</span>
+            <span>书籍分析</span>
+          </button>
+          <button class="nav-item" type="button" data-page="practice">
+            <span class="nav-icon">✎</span>
+            <span>练习</span>
+          </button>
+          <button class="nav-item" type="button" data-page="metrics">
+            <span class="nav-icon">◔</span>
+            <span>阅读数据</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-art">
+          <div class="plant plant-left"></div>
+          <div class="plant plant-right"></div>
+          <div class="book-stack">
+            <span></span>
+            <span></span>
+            <span></span>
+          </div>
+          <div class="cup"></div>
+        </div>
+      </aside>
+
+      <main class="main-panel">
+        <header class="topbar">
+          <label class="searchbar">
+            <span class="search-icon">⌕</span>
+            <input type="text" placeholder="搜索书名、作者或关键词" />
+          </label>
+          <div class="topbar-actions">
+            <button class="icon-button" type="button">◌</button>
+            <div class="shelf-mini">
+              <span>书架</span>
+              <strong id="shelfCount">1</strong>
+            </div>
+            <button class="subtle-button topbar-logout" type="button" id="logoutButton">退出</button>
+            <div class="user-pill">
+              <div class="avatar">林</div>
+              <span id="userName">林小暖</span>
+            </div>
+          </div>
+        </header>
+
+        <div class="status-bar panel-card">
+          <div>
+            <span class="status-label">当前阅读目标</span>
+            <strong id="goalPreview">我想系统学习经济学入门</strong>
+          </div>
+          <div>
+            <span class="status-label">当前进度</span>
+            <strong id="progressPreview">等待上传书籍并开始匹配评估</strong>
+          </div>
+        </div>
+
+        <section class="page-view active" data-view="home">
+          <section class="hero-section">
+            <div class="section-title">
+              <h2>阅读目标与内容匹配</h2>
+              <p>明确你的目标，再用你自己的书籍内容判断它是否适合现在阅读</p>
+            </div>
+
+            <div class="goal-card panel-card">
+              <div class="card-header">
+                <h3>输入你的阅读目标</h3>
+                <span class="sparkle">✦</span>
+              </div>
+              <textarea id="goalInput" rows="3" placeholder="我想系统学习经济学入门"></textarea>
+              <div class="goal-book-row">
+                <label class="upload-select">
+                  <span>选择要评估的书</span>
+                  <select id="homeBookSelect"></select>
+                </label>
+                <button type="button" class="ghost-button" id="goShelfButton">去书架添加书籍</button>
+              </div>
+              <div class="goal-footer">
+                <div class="tag-row">
+                  <span>试试这些例子：</span>
+                  <button type="button" class="tag-chip" data-goal="了解人工智能的基础知识">了解人工智能的基础知识</button>
+                  <button type="button" class="tag-chip" data-goal="提高职场沟通能力">提高职场沟通能力</button>
+                  <button type="button" class="tag-chip" data-goal="探索心理学的奥秘">探索心理学的奥秘</button>
+                </div>
+                <div class="goal-actions">
+                  <span class="counter" id="goalCounter">12/100</span>
+                  <button type="button" class="primary-button" id="recommendButton">评估匹配度</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="recommend-card panel-card">
+            <div class="recommend-head">
+              <h3>目标匹配评估</h3>
+              <p id="recommendMeta">基于你的阅读目标与上传文本生成</p>
+            </div>
+
+            <div class="recommend-layout">
+              <div class="book-cover-card">
+                <div class="cover-sheet" id="bookCover">
+                  <div class="cover-title-cn" id="bookCoverCn">牛奶可乐<br />经济学</div>
+                  <div class="cover-title-en" id="bookCoverEn">The Economic Naturalist</div>
+                  <div class="glass-illustration"></div>
+                </div>
+              </div>
+
+              <div class="book-summary">
+                <div class="match-pill" id="bookMatch">综合匹配度 95%</div>
+                <h3 id="bookTitle">牛奶可乐经济学</h3>
+                <p class="author-line" id="bookAuthor">罗伯特·弗兰克（Robert H. Frank） 著</p>
+                <div class="meta-tags" id="bookTags">
+                  <span>经济学入门</span>
+                  <span>生活实例</span>
+                  <span>思维方式</span>
+                  <span>通俗易懂</span>
+                </div>
+                <p class="summary-text" id="bookSummary">
+                  本书通过日常生活中的经济学现象，帮助你建立经济学的直觉与思维方式。语言幽默，案例生动，是经济学入门的经典之选。
+                </p>
+                <div class="action-row">
+                  <button type="button" class="ghost-button" id="detailButton">查看分析</button>
+                  <button type="button" class="primary-button wide" id="addShelfButton">开始评估</button>
+                  <button type="button" class="subtle-button" id="nextBookButton">切换书籍</button>
+                </div>
+              </div>
+
+              <aside class="ai-review">
+                <div class="review-title">AI 评价</div>
+                <p id="bookReviewA">
+                  这本书以轻松有趣的方式讲解经济学核心概念，非常适合初学者建立系统的知识框架。内容覆盖供需、激励、市场等基础主题，并通过生活中的案例帮助你理解抽象理论。
+                </p>
+                <p id="bookReviewB">
+                  对于“系统学习经济学入门”的目标，这本书可以作为你构建经济学思维的第一块基石。
+                </p>
+                <div class="review-bullets">
+                  <div>
+                    <strong>优点</strong>
+                    <ul id="bookPros"></ul>
+                  </div>
+                  <div>
+                    <strong>注意点</strong>
+                    <ul id="bookCons"></ul>
+                  </div>
+                </div>
+                <div class="review-sources">
+                  <strong>评估说明</strong>
+                  <div id="bookSources" class="source-list"></div>
+                </div>
+              </aside>
+            </div>
+          </section>
+
+          <section class="journey-card panel-card">
+            <div class="journey-head">
+              <h3>你的阅读之旅</h3>
+              <p>从目标出发，把推荐、上传、分析、练习和数据沉淀连成闭环</p>
+            </div>
+            <div class="journey-steps">
+              <div class="journey-step active-step">
+                <div class="step-dot">1</div>
+                <strong>阅读目标</strong>
+                <span>明确学习方向</span>
+              </div>
+              <div class="step-line"></div>
+                <div class="journey-step">
+                  <div class="step-dot">2</div>
+                  <strong>上传书籍</strong>
+                  <span>加入个人书架</span>
+                </div>
+                <div class="step-line"></div>
+                <div class="journey-step">
+                  <div class="step-dot">3</div>
+                  <strong>匹配评估</strong>
+                  <span>判断是否适合阅读</span>
+                </div>
+              <div class="step-line"></div>
+              <div class="journey-step">
+                <div class="step-dot">4</div>
+                <strong>书籍分析</strong>
+                <span>AI 深度解析</span>
+              </div>
+              <div class="step-line"></div>
+              <div class="journey-step">
+                <div class="step-dot">5</div>
+                <strong>练习</strong>
+                <span>巩固所学知识</span>
+              </div>
+              <div class="step-line"></div>
+              <div class="journey-step">
+                <div class="step-dot">6</div>
+                <strong>数据记录</strong>
+                <span>追踪阅读成长</span>
+              </div>
+            </div>
+          </section>
+
+          <section class="feature-grid">
+            <article class="mini-card">
+              <h3>书架管理</h3>
+              <p>上传后的书自动入架，支持标签、分类、搜索和阅读状态管理。</p>
+            </article>
+            <article class="mini-card">
+              <h3>内容分析</h3>
+              <p>系统对书籍进行分段、摘要、关键词提取，生成一份结构化阅读报告。</p>
+            </article>
+            <article class="mini-card">
+              <h3>读后练习</h3>
+              <p>AI 自动出题、评分、记录正确率，为复习提醒和个性化推荐做准备。</p>
+            </article>
+          </section>
+        </section>
+
+        <section class="page-view" data-view="shelf">
+          <div class="section-title">
+            <h2>我的书架</h2>
+            <p>管理已添加书籍，查看阅读状态与下一步操作</p>
+          </div>
+          <div class="panel-card page-card">
+            <div class="shelf-head">
+              <div class="filter-pills">
+                <button type="button" class="tag-chip selected">全部</button>
+                <button type="button" class="tag-chip">正在阅读</button>
+                <button type="button" class="tag-chip">已分析</button>
+                <button type="button" class="tag-chip">待练习</button>
+              </div>
+              <button type="button" class="primary-button" id="analyzeFromShelf">开始分析当前书籍</button>
+            </div>
+            <div class="upload-panel-stack">
+              <div class="upload-panel">
+                <div class="upload-copy">
+                  <strong>创建新书</strong>
+                  <p>先填写书名信息。若你现在就选了 `.txt` 文件，创建成功后系统会自动把文本一起上传。</p>
+                </div>
+                <div class="upload-controls">
+                  <label class="upload-select">
+                    <span>书名</span>
+                    <input id="newBookTitle" type="text" placeholder="输入书名" />
+                  </label>
+                  <label class="upload-select">
+                    <span>作者</span>
+                    <input id="newBookAuthor" type="text" placeholder="输入作者" />
+                  </label>
+                  <label class="upload-select upload-wide">
+                    <span>简介（可选）</span>
+                    <input id="newBookDescription" type="text" placeholder="一句话描述这本书" />
+                  </label>
+                  <label class="upload-field">
+                    <input id="uploadFileInput" type="file" accept=".txt,text/plain" />
+                    <span id="uploadFileName">可选：创建时一起上传 txt 文件</span>
+                  </label>
+                  <button type="button" class="primary-button" id="createBookButton">创建书籍</button>
+                </div>
+              </div>
+
+            </div>
+            <div class="shelf-grid" id="shelfGrid"></div>
+          </div>
+        </section>
+
+        <section class="page-view" data-view="analysis">
+          <div class="section-title">
+            <h2>书籍分析</h2>
+            <p>AI 对当前书籍进行结构化拆解，输出核心信息与阅读重点</p>
+          </div>
+          <div class="analysis-layout">
+            <div class="panel-card page-card">
+              <div class="card-header">
+                <h3 id="analysisTitle">《牛奶可乐经济学》分析报告</h3>
+                <span class="data-pill">已完成</span>
+              </div>
+              <div class="summary-block">
+                <strong>核心摘要</strong>
+                <p id="analysisSummary"></p>
+              </div>
+              <div class="keyword-block">
+                <strong>关键词</strong>
+                <div class="meta-tags" id="analysisKeywords"></div>
+              </div>
+              <div class="chapter-list" id="analysisChapters"></div>
+            </div>
+            <div class="panel-card page-card side-stack">
+              <div>
+                <strong>适合人群</strong>
+                <p id="analysisAudience"></p>
+              </div>
+              <div>
+                <strong>阅读建议</strong>
+                <ul class="insight-list" id="analysisTips"></ul>
+              </div>
+              <button type="button" class="primary-button" id="goPracticeButton">进入练习</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="page-view" data-view="practice">
+          <div class="section-title">
+            <h2>读后练习</h2>
+            <p>通过题目巩固对书籍核心概念的理解</p>
+          </div>
+          <div class="panel-card page-card">
+            <div class="practice-head">
+              <div>
+                <h3 id="practiceTitle">《牛奶可乐经济学》练习</h3>
+                <p>共 3 题，支持自动评分与解析反馈</p>
+              </div>
+              <button type="button" class="subtle-button" id="refreshPractice">换一组题</button>
+            </div>
+            <div id="practiceList" class="practice-list"></div>
+            <div class="practice-actions">
+              <button type="button" class="primary-button" id="submitPractice">提交并评分</button>
+              <button type="button" class="ghost-button" id="viewMetricsButton">查看阅读数据</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="page-view" data-view="metrics">
+          <div class="section-title">
+            <h2>阅读数据</h2>
+            <p>沉淀阅读过程，追踪你的学习成果与薄弱环节</p>
+          </div>
+          <div class="metrics-grid">
+            <div class="panel-card metric-card">
+              <span>书架藏书</span>
+              <strong id="metricBooks">1</strong>
+            </div>
+            <div class="panel-card metric-card">
+              <span>完成分析</span>
+              <strong id="metricAnalysis">1</strong>
+            </div>
+            <div class="panel-card metric-card">
+              <span>练习正确率</span>
+              <strong id="metricAccuracy">0%</strong>
+            </div>
+            <div class="panel-card metric-card">
+              <span>最近状态</span>
+              <strong id="metricStatus">待答题</strong>
+            </div>
+          </div>
+          <div class="panel-card page-card data-log">
+            <div class="card-header">
+              <h3>学习记录</h3>
+              <span class="data-pill">自动更新</span>
+            </div>
+            <div id="timelineLog" class="timeline-log"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+    <script src="./app-client.js"></script>
+  </body>
+</html>
